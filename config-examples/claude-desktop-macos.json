@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "coolify": {
+      "command": "node",
+      "args": [
+        "/ABSOLUTE/PATH/TO/coolify-mcp/build/index.js"
+      ],
+      "env": {
+        "COOLIFY_URL": "https://your-coolify-instance.com",
+        "COOLIFY_API_TOKEN": "your-api-token-here"
+      }
+    }
+  }
+}

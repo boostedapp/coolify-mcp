@@ -1,0 +1,38 @@
+{
+  "name": "@boostedapp/coolify-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for managing Coolify projects - works on all devices and platforms",
+  "main": "build/index.js",
+  "type": "module",
+  "bin": {
+    "coolify-mcp": "build/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "prepare": "npm run build",
+    "dev": "tsc --watch"
+  },
+  "keywords": [
+    "mcp",
+    "coolify",
+    "claude",
+    "ai",
+    "deployment",
+    "devops"
+  ],
+  "author": "Boosted App",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "axios": "^1.7.9",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
