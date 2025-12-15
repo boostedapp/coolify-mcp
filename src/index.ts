@@ -295,7 +295,10 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
 
 // Handle tool execution
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
-  const { name, arguments: args = {} } = request.params;
+  const { name, arguments: args } = request.params;
+
+  // Ensure args is always defined
+  const safeArgs = args ?? {};
 
   try {
     switch (name) {
@@ -310,7 +313,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
 
       case 'get_project': {
-        const project = await coolify.getProject(args.uuid as string);
+        const project = await coolify.getProject(safeArgs.uuid as string);
         return {
           content: [{
             type: 'text',
@@ -321,8 +324,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
       case 'create_project': {
         const project = await coolify.createProject(
-          args.name as string,
-          args.description as string | undefined
+          safeArgs.name as string,
+          safeArgs.description as string | undefined
         );
         return {
           content: [{
@@ -333,17 +336,17 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
 
       case 'delete_project': {
-        await coolify.deleteProject(args.uuid as string);
+        await coolify.deleteProject(safeArgs.uuid as string);
         return {
           content: [{
             type: 'text',
-            text: `Project ${args.uuid} deleted successfully`
+            text: `Project ${safeArgs.uuid} deleted successfully`
           }]
         };
       }
 
       case 'list_applications': {
-        const apps = await coolify.listApplications(args.project_uuid as string);
+        const apps = await coolify.listApplications(safeArgs.project_uuid as string);
         return {
           content: [{
             type: 'text',
@@ -353,7 +356,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
 
       case 'get_application': {
-        const app = await coolify.getApplication(args.uuid as string);
+        const app = await coolify.getApplication(safeArgs.uuid as string);
         return {
           content: [{
             type: 'text',
@@ -363,11 +366,11 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
 
       case 'create_application': {
-        const app = await coolify.createApplication(args.project_uuid as string, {
-          name: args.name as string,
-          description: args.description as string | undefined,
-          git_repository: args.git_repository as string | undefined,
-          git_branch: args.git_branch as string | undefined
+        const app = await coolify.createApplication(safeArgs.project_uuid as string, {
+          name: safeArgs.name as string,
+          description: safeArgs.description as string | undefined,
+          git_repository: safeArgs.git_repository as string | undefined,
+          git_branch: safeArgs.git_branch as string | undefined
         });
         return {
           content: [{
@@ -378,7 +381,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
 
       case 'update_application': {
-        const { uuid, ...updateData } = args;
+        const { uuid, ...updateData } = safeArgs;
         const app = await coolify.updateApplication(uuid as string, updateData);
         return {
           content: [{
@@ -389,19 +392,19 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
 
       case 'delete_application': {
-        await coolify.deleteApplication(args.uuid as string);
+        await coolify.deleteApplication(safeArgs.uuid as string);
         return {
           content: [{
             type: 'text',
-            text: `Application ${args.uuid} deleted successfully`
+            text: `Application ${safeArgs.uuid} deleted successfully`
           }]
         };
       }
 
       case 'deploy_application': {
         const result = await coolify.deployApplication(
-          args.uuid as string,
-          args.force as boolean | undefined
+          safeArgs.uuid as string,
+          safeArgs.force as boolean | undefined
         );
         return {
           content: [{
@@ -412,7 +415,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
 
       case 'get_deployment_logs': {
-        const logs = await coolify.getDeploymentLogs(args.deployment_uuid as string);
+        const logs = await coolify.getDeploymentLogs(safeArgs.deployment_uuid as string);
         return {
           content: [{
             type: 'text',
@@ -422,27 +425,27 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
 
       case 'stop_application': {
-        await coolify.stopApplication(args.uuid as string);
+        await coolify.stopApplication(safeArgs.uuid as string);
         return {
           content: [{
             type: 'text',
-            text: `Application ${args.uuid} stopped successfully`
+            text: `Application ${safeArgs.uuid} stopped successfully`
           }]
         };
       }
 
       case 'restart_application': {
-        await coolify.restartApplication(args.uuid as string);
+        await coolify.restartApplication(safeArgs.uuid as string);
         return {
           content: [{
             type: 'text',
-            text: `Application ${args.uuid} restarted successfully`
+            text: `Application ${safeArgs.uuid} restarted successfully`
           }]
         };
       }
 
       case 'list_environment_variables': {
-        const envs = await coolify.listEnvironmentVariables(args.application_uuid as string);
+        const envs = await coolify.listEnvironmentVariables(safeArgs.application_uuid as string);
         return {
           content: [{
             type: 'text',
@@ -452,11 +455,11 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
 
       case 'create_environment_variable': {
-        const env = await coolify.createEnvironmentVariable(args.application_uuid as string, {
-          key: args.key as string,
-          value: args.value as string,
-          is_preview: args.is_preview as boolean | undefined,
-          is_build_time: args.is_build_time as boolean | undefined
+        const env = await coolify.createEnvironmentVariable(safeArgs.application_uuid as string, {
+          key: safeArgs.key as string,
+          value: safeArgs.value as string,
+          is_preview: safeArgs.is_preview as boolean | undefined,
+          is_build_time: safeArgs.is_build_time as boolean | undefined
         });
         return {
           content: [{
@@ -467,10 +470,10 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
 
       case 'update_environment_variable': {
-        const env = await coolify.updateEnvironmentVariable(args.env_id as number, {
-          value: args.value as string,
-          is_preview: args.is_preview as boolean | undefined,
-          is_build_time: args.is_build_time as boolean | undefined
+        const env = await coolify.updateEnvironmentVariable(safeArgs.env_id as number, {
+          value: safeArgs.value as string,
+          is_preview: safeArgs.is_preview as boolean | undefined,
+          is_build_time: safeArgs.is_build_time as boolean | undefined
         });
         return {
           content: [{
@@ -481,17 +484,17 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
 
       case 'delete_environment_variable': {
-        await coolify.deleteEnvironmentVariable(args.env_id as number);
+        await coolify.deleteEnvironmentVariable(safeArgs.env_id as number);
         return {
           content: [{
             type: 'text',
-            text: `Environment variable ${args.env_id} deleted successfully`
+            text: `Environment variable ${safeArgs.env_id} deleted successfully`
           }]
         };
       }
 
       case 'update_domain': {
-        const app = await coolify.updateDomain(args.uuid as string, args.fqdn as string);
+        const app = await coolify.updateDomain(safeArgs.uuid as string, safeArgs.fqdn as string);
         return {
           content: [{
             type: 'text',
@@ -511,7 +514,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
 
       case 'get_server_resources': {
-        const resources = await coolify.getServerResources(args.server_uuid as string);
+        const resources = await coolify.getServerResources(safeArgs.server_uuid as string);
         return {
           content: [{
             type: 'text',
